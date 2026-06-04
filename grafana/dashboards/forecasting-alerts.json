@@ -1,0 +1,88 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "panels": [
+    { "collapsed": false, "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 }, "id": 50, "title": "Forecasting & Breach Prediction", "type": "row" },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "color": { "mode": "continuous-GrYlRd" }, "max": 1, "min": 0 }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 6, "x": 0, "y": 1 }, "id": 12,
+      "options": { "colorMode": "value", "graphMode": "area", "justifyMode": "auto", "orientation": "auto", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "textMode": "value" },
+      "pluginVersion": "11.0.0",
+      "targets": [{ "editorMode": "code", "expr": "qos_forecast_risk_score{instance=~\"$instance\"}", "legendFormat": "{{instance}}", "range": true, "refId": "A" }],
+      "title": "Forecast Risk", "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "color": { "mode": "continuous-GrYlRd" }, "max": 1, "min": 0 }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 6, "x": 6, "y": 1 }, "id": 13,
+      "options": { "colorMode": "value", "graphMode": "area", "justifyMode": "auto", "orientation": "auto", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "textMode": "value" },
+      "pluginVersion": "11.0.0",
+      "targets": [{ "editorMode": "code", "expr": "qos_priority_risk_score{instance=~\"$instance\"}", "legendFormat": "{{instance}}", "range": true, "refId": "A" }],
+      "title": "Priority Risk Score", "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "color": { "mode": "palette-classic" }, "custom": { "drawStyle": "line", "lineInterpolation": "smooth", "lineWidth": 2, "showPoints": "auto" }, "unit": "m",
+        "thresholds": { "mode": "absolute", "steps": [{ "color": "red", "value": null }, { "color": "yellow", "value": 10 }, { "color": "green", "value": 30 }] }
+      }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 1 }, "id": 14,
+      "options": { "legend": { "calcs": [], "displayMode": "table", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "multi", "sort": "none" } },
+      "pluginVersion": "11.0.0",
+      "targets": [{ "editorMode": "code", "expr": "qos_predicted_breach_minutes{instance=~\"$instance\", metric=~\"$metric\"}", "legendFormat": "{{metric}} — {{instance}}", "range": true, "refId": "A" }],
+      "title": "Predicted Breach (minutes away)", "type": "timeseries"
+    },
+    { "collapsed": false, "gridPos": { "h": 1, "w": 24, "x": 0, "y": 9 }, "id": 51, "title": "Anomaly Detection & Traffic Classes", "type": "row" },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "color": { "mode": "palette-classic" }, "custom": { "drawStyle": "line", "lineInterpolation": "smooth", "lineWidth": 2, "showPoints": "never" }, "unit": "short" }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 10 }, "id": 15,
+      "options": { "legend": { "calcs": ["mean", "max"], "displayMode": "table", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "multi", "sort": "none" } },
+      "pluginVersion": "11.0.0",
+      "targets": [{ "editorMode": "code", "expr": "qos_anomaly_score{instance=~\"$instance\", metric=~\"$metric\"}", "legendFormat": "{{metric}} — {{instance}}", "range": true, "refId": "A" }],
+      "title": "Anomaly Score (Z-score)", "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "color": { "mode": "palette-classic" }, "custom": { "drawStyle": "line", "lineInterpolation": "smooth", "lineWidth": 2, "showPoints": "never" }, "unit": "short" }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 10 }, "id": 16,
+      "options": { "legend": { "calcs": [], "displayMode": "table", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "multi", "sort": "none" } },
+      "pluginVersion": "11.0.0",
+      "targets": [{ "editorMode": "code", "expr": "qos_class_risk_score{instance=~\"$instance\"}", "legendFormat": "{{traffic_class}} — {{instance}}", "range": true, "refId": "A" }],
+      "title": "Traffic Class Risk Score", "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "color": { "mode": "palette-classic" }, "custom": { "drawStyle": "line", "lineInterpolation": "smooth", "lineWidth": 2, "showPoints": "never" }, "unit": "short" }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 18 }, "id": 17,
+      "options": { "legend": { "calcs": [], "displayMode": "table", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "multi", "sort": "none" } },
+      "pluginVersion": "11.0.0",
+      "targets": [{ "editorMode": "code", "expr": "qos_class_priority_weight{instance=~\"$instance\"}", "legendFormat": "{{traffic_class}} — {{instance}}", "range": true, "refId": "A" }],
+      "title": "Traffic Class Priority Weight", "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" },
+        "mappings": [{ "options": { "0": { "color": "green", "text": "OK" }, "1": { "color": "red", "text": "ALERT" } }, "type": "value" }],
+        "max": 1, "min": 0, "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "red", "value": 1 }] }
+      }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 18 }, "id": 18,
+      "options": { "colorMode": "background", "graphMode": "none", "justifyMode": "center", "orientation": "horizontal", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "textMode": "value_and_name" },
+      "pluginVersion": "11.0.0",
+      "targets": [{ "editorMode": "code", "expr": "qos_alert_active{instance=~\"$instance\"}", "legendFormat": "{{alert_type}} ({{severity}}) — {{instance}}", "range": true, "refId": "A" }],
+      "title": "Active Alerts", "type": "stat"
+    }
+  ],
+  "refresh": "10s",
+  "schemaVersion": 39,
+  "style": "dark",
+  "tags": ["qos"],
+  "templating": { "list": [
+    { "current": { "selected": true, "text": "All", "value": "$__all" }, "datasource": { "type": "prometheus", "uid": "prometheus" }, "definition": "label_values(qos_health{instance!=\"qos-service:8000\"}, instance)", "hide": 0, "includeAll": true, "multi": true, "name": "instance", "label": "Instance", "options": [], "query": { "query": "label_values(qos_health{instance!=\"qos-service:8000\"}, instance)", "refId": "StandardVariableQuery" }, "refresh": 2, "sort": 1, "type": "query" },
+    { "current": { "selected": true, "text": "All", "value": "$__all" }, "datasource": { "type": "prometheus", "uid": "prometheus" }, "definition": "label_values(qos_anomaly_score, metric)", "hide": 0, "includeAll": true, "multi": true, "name": "metric", "label": "Metric", "options": [], "query": { "query": "label_values(qos_anomaly_score, metric)", "refId": "StandardVariableQuery" }, "refresh": 2, "sort": 1, "type": "query" }
+  ]},
+  "time": { "from": "now-30m", "to": "now" },
+  "title": "Forecasting & Alerts",
+  "uid": "qos-forecasting-alerts",
+  "version": 1
+}

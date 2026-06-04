@@ -1,0 +1,9 @@
+fastapi==0.110.0
+uvicorn==0.29.0
+requests==2.31.0
+numpy==1.26.4
+prometheus-client==0.20.0
+statsmodels
+scikit-learn
+joblib
+torch==2.3.0+cpu

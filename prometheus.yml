@@ -1,0 +1,86 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - /etc/prometheus/rules/*.yml
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ['alertmanager:9093']
+
+scrape_configs:
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # TCP connect probes — devices with open TCP ports (internet baselines)
+  - job_name: 'blackbox'
+    metrics_path: /probe
+    params:
+      module: [tcp_connect]
+    file_sd_configs:
+      - files:
+          - /etc/prometheus/targets/blackbox_targets.yml
+        refresh_interval: 30s
+    relabel_configs:
+      - source_labels: [probe_module]
+        regex: icmp
+        action: drop
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox-exporter:9115
+
+  # ICMP probes — all local devices + manually pinned static targets
+  - job_name: 'blackbox_icmp'
+    metrics_path: /probe
+    params:
+      module: [icmp]
+    file_sd_configs:
+      - files:
+          - /etc/prometheus/targets/blackbox_targets.yml
+          - /etc/prometheus/targets/blackbox_static_targets.yml
+        refresh_interval: 30s
+    relabel_configs:
+      - source_labels: [probe_module]
+        regex: icmp
+        action: keep
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox-exporter:9115
+
+  - job_name: 'qos-service'
+    honor_labels: true
+    static_configs:
+      - targets: ['qos-service:8000']
+
+  - job_name: 'windows'
+    static_configs:
+      - targets: ['host.docker.internal:9182']
+
+  - job_name: 'ran-service'
+    static_configs:
+      - targets: ['ran-service:8003']
+
+  - job_name: 'snmp'
+    metrics_path: /snmp
+    file_sd_configs:
+      - files:
+          - /etc/prometheus/targets/snmp_targets.yml
+        refresh_interval: 60s
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [module]
+        target_label: __param_module
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: snmp-exporter:9116

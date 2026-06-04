@@ -1,0 +1,78 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "panels": [
+    { "collapsed": false, "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 }, "id": 1, "title": "Wi-Fi Devices — Real ICMP Data", "type": "row" },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": {
+        "defaults": { "color": { "mode": "thresholds" }, "mappings": [{ "options": { "0": { "color": "red", "text": "Down" }, "1": { "color": "green", "text": "Up" } }, "type": "value" }], "max": 1, "min": 0, "thresholds": { "mode": "absolute", "steps": [{ "color": "red", "value": null }, { "color": "green", "value": 1 }] } }, "overrides": []
+      },
+      "gridPos": { "h": 6, "w": 24, "x": 0, "y": 1 }, "id": 2,
+      "options": { "colorMode": "background", "graphMode": "none", "justifyMode": "center", "orientation": "horizontal", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "textMode": "value_and_name" },
+      "pluginVersion": "11.0.0",
+      "targets": [{ "editorMode": "code", "expr": "probe_success{job=\"blackbox_icmp\"}", "legendFormat": "{{instance}}", "range": true, "refId": "A" }],
+      "title": "Device Reachability (Up / Down)", "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": {
+        "defaults": { "color": { "mode": "palette-classic" }, "custom": { "drawStyle": "line", "lineInterpolation": "smooth", "lineWidth": 2, "showPoints": "never", "fillOpacity": 5 }, "unit": "ms",
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "yellow", "value": 50 }, { "color": "red", "value": 100 }] }
+        }, "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 7 }, "id": 3,
+      "options": { "legend": { "calcs": ["mean", "max", "lastNotNull"], "displayMode": "table", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "multi", "sort": "asc" } },
+      "pluginVersion": "11.0.0",
+      "targets": [{ "editorMode": "code", "expr": "probe_duration_seconds{job=\"blackbox_icmp\"} * 1000 and on(instance) probe_success{job=\"blackbox_icmp\"} == 1", "legendFormat": "{{instance}}", "range": true, "refId": "A" }],
+      "title": "RTT per Device (ms)", "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": {
+        "defaults": { "color": { "mode": "palette-classic" }, "custom": { "drawStyle": "line", "lineInterpolation": "smooth", "lineWidth": 2, "showPoints": "never", "fillOpacity": 5 }, "unit": "ms",
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "yellow", "value": 10 }, { "color": "red", "value": 25 }] }
+        }, "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 7 }, "id": 4,
+      "options": { "legend": { "calcs": ["mean", "max", "lastNotNull"], "displayMode": "table", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "multi", "sort": "desc" } },
+      "pluginVersion": "11.0.0",
+      "targets": [{ "editorMode": "code", "expr": "stddev_over_time(probe_duration_seconds{job=\"blackbox_icmp\"}[2m]) * 1000 and on(instance) probe_success{job=\"blackbox_icmp\"} == 1", "legendFormat": "{{instance}}", "range": true, "refId": "A" }],
+      "title": "Jitter per Device (ms)", "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": {
+        "defaults": { "color": { "mode": "thresholds" },
+          "mappings": [{ "options": { "0": { "color": "green", "text": "Normal" }, "1": { "color": "red", "text": "Bufferbloat" }, "2": { "color": "orange", "text": "Under-buffering" }, "3": { "color": "gray", "text": "Unreachable" } }, "type": "value" }],
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }] }
+        }, "overrides": []
+      },
+      "gridPos": { "h": 6, "w": 24, "x": 0, "y": 15 }, "id": 5,
+      "options": { "colorMode": "background", "graphMode": "none", "justifyMode": "center", "orientation": "horizontal", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "textMode": "value_and_name" },
+      "pluginVersion": "11.0.0",
+      "targets": [{ "editorMode": "code", "expr": "qos_buffer_state", "legendFormat": "{{instance}}", "range": true, "refId": "A" }],
+      "title": "Buffer State — ML Prediction (Normal / Bufferbloat / Under-buffering)", "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": {
+        "defaults": { "color": { "mode": "palette-classic" }, "custom": { "drawStyle": "line", "lineInterpolation": "smooth", "lineWidth": 2, "showPoints": "never", "fillOpacity": 5 }, "unit": "ms" }, "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 21 }, "id": 6,
+      "options": { "legend": { "calcs": ["mean", "lastNotNull"], "displayMode": "table", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "multi", "sort": "desc" } },
+      "pluginVersion": "11.0.0",
+      "targets": [{ "editorMode": "code", "expr": "topk(10, probe_duration_seconds{job=\"blackbox_icmp\"} * 1000)", "legendFormat": "{{instance}}", "range": true, "refId": "A" }],
+      "title": "Top 10 Highest Latency Devices", "type": "timeseries"
+    }
+  ],
+  "refresh": "10s",
+  "schemaVersion": 39,
+  "style": "dark",
+  "tags": ["qos"],
+  "templating": { "list": [] },
+  "time": { "from": "now-30m", "to": "now" },
+  "title": "Wi-Fi Devices",
+  "uid": "qos-wifi-devices",
+  "version": 1
+}

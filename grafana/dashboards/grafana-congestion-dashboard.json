@@ -1,0 +1,68 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "panels": [
+    { "collapsed": false, "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 }, "id": 50, "title": "Status Overview", "type": "row" },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "mappings": [{ "options": { "0": { "text": "Normal" }, "1": { "text": "Congested" } }, "type": "value" }], "max": 1, "min": 0, "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "red", "value": 1 }] } }, "overrides": [] },
+      "gridPos": { "h": 6, "w": 6, "x": 0, "y": 1 }, "id": 1,
+      "options": { "colorMode": "background", "graphMode": "none", "justifyMode": "auto", "orientation": "auto", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "textMode": "auto" },
+      "pluginVersion": "11.0.0",
+      "targets": [{ "editorMode": "code", "expr": "qos_congestion_detected{instance=~\"$instance\"}", "legendFormat": "{{instance}}", "range": true, "refId": "A" }],
+      "title": "Congestion State", "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "color": { "mode": "continuous-GrYlRd" }, "max": 1, "min": 0 }, "overrides": [] },
+      "gridPos": { "h": 6, "w": 6, "x": 6, "y": 1 }, "id": 2,
+      "options": { "colorMode": "value", "graphMode": "area", "justifyMode": "auto", "orientation": "auto", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "textMode": "value" },
+      "pluginVersion": "11.0.0",
+      "targets": [{ "editorMode": "code", "expr": "qos_congestion_score{instance=~\"$instance\"} and on(instance) (qos_congestion_detected{instance=~\"$instance\"} $congestion_filter)", "legendFormat": "{{instance}}", "range": true, "refId": "A" }],
+      "title": "Congestion Score", "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "color": { "mode": "continuous-GrYlRd" }, "max": 1, "min": 0 }, "overrides": [] },
+      "gridPos": { "h": 6, "w": 6, "x": 12, "y": 1 }, "id": 3,
+      "options": { "colorMode": "value", "graphMode": "area", "justifyMode": "auto", "orientation": "auto", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "textMode": "value" },
+      "pluginVersion": "11.0.0",
+      "targets": [{ "editorMode": "code", "expr": "qos_risk_score{instance=~\"$instance\"} and on(instance) (qos_congestion_detected{instance=~\"$instance\"} $congestion_filter)", "legendFormat": "{{instance}}", "range": true, "refId": "A" }],
+      "title": "Risk Score", "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "color": { "mode": "continuous-Greens" }, "max": 100, "min": 0, "unit": "percent" }, "overrides": [] },
+      "gridPos": { "h": 6, "w": 6, "x": 18, "y": 1 }, "id": 4,
+      "options": { "colorMode": "value", "graphMode": "area", "justifyMode": "auto", "orientation": "auto", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "textMode": "value" },
+      "pluginVersion": "11.0.0",
+      "targets": [{ "editorMode": "code", "expr": "qos_health{instance=~\"$instance\"} and on(instance) (qos_congestion_detected{instance=~\"$instance\"} $congestion_filter)", "legendFormat": "{{instance}}", "range": true, "refId": "A" }],
+      "title": "QoS Health", "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "color": { "mode": "palette-classic" }, "custom": { "drawStyle": "line", "lineInterpolation": "smooth", "lineWidth": 2, "showPoints": "never" } }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 7 }, "id": 5,
+      "options": { "legend": { "calcs": [], "displayMode": "table", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "multi", "sort": "none" } },
+      "pluginVersion": "11.0.0",
+      "targets": [
+        { "editorMode": "code", "expr": "qos_congestion_score{instance=~\"$instance\"} and on(instance) (qos_congestion_detected{instance=~\"$instance\"} $congestion_filter)", "legendFormat": "congestion {{instance}}", "range": true, "refId": "A" },
+        { "editorMode": "code", "expr": "qos_risk_score{instance=~\"$instance\"} and on(instance) (qos_congestion_detected{instance=~\"$instance\"} $congestion_filter)", "legendFormat": "risk {{instance}}", "range": true, "refId": "B" },
+        { "editorMode": "code", "expr": "qos_health{instance=~\"$instance\"} / 100 and on(instance) (qos_congestion_detected{instance=~\"$instance\"} $congestion_filter)", "legendFormat": "health_norm {{instance}}", "range": true, "refId": "C" }
+      ],
+      "title": "Model Signals Over Time", "type": "timeseries"
+    }
+  ],
+  "refresh": "10s",
+  "schemaVersion": 39,
+  "style": "dark",
+  "tags": ["qos"],
+  "templating": { "list": [
+    { "current": { "selected": true, "text": "All", "value": ">= 0" }, "hide": 0, "includeAll": false, "multi": false, "name": "congestion_filter", "label": "Congestion State", "options": [{ "selected": true, "text": "All", "value": ">= 0" }, { "selected": false, "text": "Normal", "value": "== 0" }, { "selected": false, "text": "Congested", "value": "== 1" }], "query": "All : >= 0,Normal : == 0,Congested : == 1", "type": "custom" },
+    { "current": { "selected": true, "text": "All", "value": "$__all" }, "datasource": { "type": "prometheus", "uid": "prometheus" }, "definition": "query_result(qos_congestion_detected{instance!=\"qos-service:8000\"} $congestion_filter)", "hide": 0, "includeAll": true, "multi": true, "name": "instance", "label": "Instance", "options": [], "query": { "query": "query_result(qos_congestion_detected{instance!=\"qos-service:8000\"} $congestion_filter)", "refId": "StandardVariableQuery" }, "refresh": 2, "regex": ".*instance=\"([^\"]+)\".*", "sort": 1, "type": "query" }
+  ]},
+  "time": { "from": "now-30m", "to": "now" },
+  "title": "QoS Overview",
+  "uid": "qos-overview",
+  "version": 1
+}

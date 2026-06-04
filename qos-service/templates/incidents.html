@@ -1,0 +1,27 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>QoS Incidents</title>
+    <style>
+      body { font-family: Arial, sans-serif; margin: 24px; background: #fafafa; color: #111; }
+      table { width: 100%; border-collapse: collapse; background: #fff; margin-bottom: 20px; }
+      th, td { border: 1px solid #ddd; padding: 8px; font-size: 13px; text-align: left; }
+      th { background: #f0f3f7; }
+    </style>
+  </head>
+  <body>
+    <h1>QoS Incidents</h1>
+    <p>Active: __ACTIVE_COUNT__ | History: __HISTORY_COUNT__</p>
+    <h2>Active Incidents</h2>
+    <table>
+      <thead><tr><th>ID</th><th>Instance</th><th>Alert Type</th><th>Severity</th><th>Opened</th></tr></thead>
+      <tbody>__ACTIVE_ROWS__</tbody>
+    </table>
+    <h2>Recent Incident History</h2>
+    <table>
+      <thead><tr><th>ID</th><th>Instance</th><th>Alert Type</th><th>Status</th><th>Opened</th><th>Resolved</th></tr></thead>
+      <tbody>__HISTORY_ROWS__</tbody>
+    </table>
+  </body>
+</html>

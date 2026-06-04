@@ -1,0 +1,26 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(ls \"c:/Users/hajri/Desktop/pkl/\")",
+      "Read(//c/Users/hajri/Desktop/pkl/**)",
+      "PowerShell(python -c \"import torch; print\\('CUDA available:', torch.cuda.is_available\\(\\)\\); print\\('Device:', torch.cuda.get_device_name\\(0\\) if torch.cuda.is_available\\(\\) else 'CPU only'\\)\")",
+      "PowerShell(python -c \"import streamlit, fastapi; print\\('streamlit OK:', streamlit.__version__\\); print\\('fastapi OK:', fastapi.__version__\\)\")",
+      "PowerShell(pip install \"starlette==0.46.2\" \"fastapi>=0.116.0\" 2>&1)",
+      "PowerShell(python -c \"import streamlit, fastapi; print\\('streamlit:', streamlit.__version__\\); print\\('fastapi:', fastapi.__version__\\)\")",
+      "Read(//c/Users/hajri/Desktop/**)",
+      "PowerShell(pip install pillow -q)",
+      "PowerShell(pip install python-dotenv -q)",
+      "PowerShell(ngrok version 2>&1)",
+      "PowerShell(winget install ngrok.ngrok 2>&1)",
+      "PowerShell(ngrok config add-authtoken 3DVjsej6FeYUcnhDLRqMs2QQfss_VcuJo94gZY1sVe4FUuyG 2>&1)",
+      "PowerShell(Invoke-WebRequest -Uri \"https://bin.equinox.io/c/bNyj1mQVY4c/ngrok-v3-stable-windows-amd64.zip\" -OutFile \"$env:TEMP\\\\ngrok.zip\"; Expand-Archive \"$env:TEMP\\\\ngrok.zip\" -DestinationPath \"c:\\\\Users\\\\hajri\\\\Desktop\\\\InsightQoS\\\\\" -Force; Write-Host \"Done\")",
+      "PowerShell(pip install streamlit-autorefresh -q)",
+      "PowerShell(pip install streamlit-option-menu -q)",
+      "Bash(python -c ' *)"
+    ],
+    "additionalDirectories": [
+      "c:\\Users\\hajri\\Desktop\\InsightQoS",
+      "c:\\Users\\hajri\\Desktop\\pkl2"
+    ]
+  }
+}

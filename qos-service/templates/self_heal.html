@@ -1,0 +1,53 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>Self-Healing Actions</title>
+    <style>
+      body { font-family: Arial, sans-serif; margin: 24px; background: #fafafa; color: #111; }
+      table { width: 100%; border-collapse: collapse; background: #fff; }
+      th, td { border: 1px solid #ddd; padding: 8px; font-size: 13px; text-align: left; vertical-align: top; }
+      th { background: #f0f3f7; }
+    </style>
+  </head>
+  <body>
+    <h1>Self-Healing Dry-Run Action Log</h1>
+    <p>
+      Operator: <input id="actor" value="operator" />
+      Notes: <input id="notes" placeholder="optional notes" size="40" />
+      <button onclick="runOnce()">Run Once</button>
+      <button onclick="location.reload()">Refresh</button>
+    </p>
+    <p>
+      Approvals API:
+      <code>POST /self-heal/action/{action_id}/approve|reject|execute|rollback</code>
+      with JSON body <code>{"actor":"name","notes":"optional"}</code>.
+    </p>
+    <table>
+      <thead><tr><th>ID</th><th>Timestamp</th><th>Instance</th><th>Alert Type</th><th>Mode</th><th>Status</th><th>Approval</th><th>Actions</th><th>Proposed Steps</th></tr></thead>
+      <tbody>__ROWS__</tbody>
+    </table>
+    <pre id="result"></pre>
+    <script>
+      async function runOnce() {
+        const res = await fetch('/self-heal/run-once', { method: 'POST' });
+        const data = await res.json();
+        document.getElementById('result').textContent = JSON.stringify(data, null, 2);
+        setTimeout(() => location.reload(), 800);
+      }
+
+      async function decideAction(actionId, decision) {
+        const actor = document.getElementById('actor').value || 'operator';
+        const notes = document.getElementById('notes').value || '';
+        const res = await fetch(`/self-heal/action/${actionId}/${decision}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ actor, notes })
+        });
+        const data = await res.json();
+        document.getElementById('result').textContent = JSON.stringify(data, null, 2);
+        setTimeout(() => location.reload(), 800);
+      }
+    </script>
+  </body>
+</html>

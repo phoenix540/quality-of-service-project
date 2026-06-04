@@ -1,0 +1,371 @@
+auths:
+  public_v2:
+    community: public
+    security_level: noAuthNoPriv
+    version: 2
+
+modules:
+  # -------------------------------------------------------------------------
+  # if_mib — standard interface counters, used for aggregation switches
+  # -------------------------------------------------------------------------
+  if_mib:
+    walk:
+      - 1.3.6.1.2.1.1
+      - 1.3.6.1.2.1.2
+      - 1.3.6.1.2.1.31
+    metrics:
+      - name: sysDescr
+        oid: 1.3.6.1.2.1.1.1
+        type: DisplayString
+      - name: sysUpTime
+        oid: 1.3.6.1.2.1.1.3
+        type: gauge
+      - name: ifNumber
+        oid: 1.3.6.1.2.1.2.1
+        type: gauge
+      - name: ifDescr
+        oid: 1.3.6.1.2.1.2.2.1.2
+        type: DisplayString
+        indexes:
+          - labelname: ifIndex
+            type: gauge
+      - name: ifSpeed
+        oid: 1.3.6.1.2.1.2.2.1.5
+        type: gauge
+        indexes:
+          - labelname: ifIndex
+            type: gauge
+      - name: ifOperStatus
+        oid: 1.3.6.1.2.1.2.2.1.8
+        type: gauge
+        indexes:
+          - labelname: ifIndex
+            type: gauge
+        enum_values:
+          1: up
+          2: down
+          3: testing
+      - name: ifInOctets
+        oid: 1.3.6.1.2.1.2.2.1.10
+        type: counter
+        indexes:
+          - labelname: ifIndex
+            type: gauge
+      - name: ifOutOctets
+        oid: 1.3.6.1.2.1.2.2.1.16
+        type: counter
+        indexes:
+          - labelname: ifIndex
+            type: gauge
+      - name: ifInErrors
+        oid: 1.3.6.1.2.1.2.2.1.14
+        type: counter
+        indexes:
+          - labelname: ifIndex
+            type: gauge
+      - name: ifOutErrors
+        oid: 1.3.6.1.2.1.2.2.1.20
+        type: counter
+        indexes:
+          - labelname: ifIndex
+            type: gauge
+      # QoS additions — packet loss
+      - name: ifInDiscards
+        oid: 1.3.6.1.2.1.2.2.1.13
+        type: counter
+        indexes:
+          - labelname: ifIndex
+            type: gauge
+      - name: ifOutDiscards
+        oid: 1.3.6.1.2.1.2.2.1.19
+        type: counter
+        indexes:
+          - labelname: ifIndex
+            type: gauge
+      - name: ifHCInOctets
+        oid: 1.3.6.1.2.1.31.1.1.1.6
+        type: counter
+        indexes:
+          - labelname: ifIndex
+            type: gauge
+      - name: ifHCOutOctets
+        oid: 1.3.6.1.2.1.31.1.1.1.10
+        type: counter
+        indexes:
+          - labelname: ifIndex
+            type: gauge
+      - name: ifHighSpeed
+        oid: 1.3.6.1.2.1.31.1.1.1.15
+        type: gauge
+        indexes:
+          - labelname: ifIndex
+            type: gauge
+      - name: ifAlias
+        oid: 1.3.6.1.2.1.31.1.1.1.18
+        type: DisplayString
+        indexes:
+          - labelname: ifIndex
+            type: gauge
+
+  # -------------------------------------------------------------------------
+  # dslam — ADSL-LINE-MIB + IF-MIB for DSLAMs and OLTs
+  # Each ifIndex = one customer port. Set ifAlias = customer ID on the device.
+  # Covers: sync rate, SNR margin, attenuation, line errors per customer port.
+  # -------------------------------------------------------------------------
+  dslam:
+    walk:
+      - 1.3.6.1.2.1.2        # IF-MIB interfaces table
+      - 1.3.6.1.2.1.31       # IF-MIB high-speed counters
+      - 1.3.6.1.2.1.10.94    # ADSL-LINE-MIB
+    metrics:
+      # --- Standard interface counters (same as if_mib) ---
+      - name: ifDescr
+        oid: 1.3.6.1.2.1.2.2.1.2
+        type: DisplayString
+        indexes:
+          - labelname: ifIndex
+            type: gauge
+      - name: ifOperStatus
+        oid: 1.3.6.1.2.1.2.2.1.8
+        type: gauge
+        indexes:
+          - labelname: ifIndex
+            type: gauge
+        enum_values:
+          1: up
+          2: down
+          3: testing
+      - name: ifHCInOctets
+        oid: 1.3.6.1.2.1.31.1.1.1.6
+        type: counter
+        indexes:
+          - labelname: ifIndex
+            type: gauge
+      - name: ifHCOutOctets
+        oid: 1.3.6.1.2.1.31.1.1.1.10
+        type: counter
+        indexes:
+          - labelname: ifIndex
+            type: gauge
+      - name: ifHighSpeed
+        oid: 1.3.6.1.2.1.31.1.1.1.15
+        type: gauge
+        indexes:
+          - labelname: ifIndex
+            type: gauge
+      - name: ifAlias
+        oid: 1.3.6.1.2.1.31.1.1.1.18
+        type: DisplayString
+        indexes:
+          - labelname: ifIndex
+            type: gauge
+      - name: ifInErrors
+        oid: 1.3.6.1.2.1.2.2.1.14
+        type: counter
+        indexes:
+          - labelname: ifIndex
+            type: gauge
+      - name: ifOutErrors
+        oid: 1.3.6.1.2.1.2.2.1.20
+        type: counter
+        indexes:
+          - labelname: ifIndex
+            type: gauge
+      - name: ifInDiscards
+        oid: 1.3.6.1.2.1.2.2.1.13
+        type: counter
+        indexes:
+          - labelname: ifIndex
+            type: gauge
+      - name: ifOutDiscards
+        oid: 1.3.6.1.2.1.2.2.1.19
+        type: counter
+        indexes:
+          - labelname: ifIndex
+            type: gauge
+
+      # --- ADSL-LINE-MIB — ATU-C (DSLAM side) stats per line ---
+      - name: adslAtucCurrSnrMgn
+        oid: 1.3.6.1.2.1.10.94.1.1.2.1.4
+        type: gauge
+        help: "Downstream SNR margin in 0.1 dB units (higher = better line quality)"
+        indexes:
+          - labelname: ifIndex
+            type: gauge
+      - name: adslAtucCurrAtn
+        oid: 1.3.6.1.2.1.10.94.1.1.2.1.5
+        type: gauge
+        help: "Downstream line attenuation in 0.1 dB units (lower = closer to DSLAM)"
+        indexes:
+          - labelname: ifIndex
+            type: gauge
+      - name: adslAtucCurrAttainableRate
+        oid: 1.3.6.1.2.1.10.94.1.1.2.1.8
+        type: gauge
+        help: "Max attainable downstream sync rate in bps"
+        indexes:
+          - labelname: ifIndex
+            type: gauge
+      - name: adslAtucChanCurrTxRate
+        oid: 1.3.6.1.2.1.10.94.1.1.4.1.2
+        type: gauge
+        help: "Current downstream sync rate in bps"
+        indexes:
+          - labelname: ifIndex
+            type: gauge
+
+      # --- ADSL-LINE-MIB — ATU-R (customer modem side) stats per line ---
+      - name: adslAturCurrSnrMgn
+        oid: 1.3.6.1.2.1.10.94.1.1.3.1.4
+        type: gauge
+        help: "Upstream SNR margin in 0.1 dB units"
+        indexes:
+          - labelname: ifIndex
+            type: gauge
+      - name: adslAturCurrAtn
+        oid: 1.3.6.1.2.1.10.94.1.1.3.1.5
+        type: gauge
+        help: "Upstream line attenuation in 0.1 dB units"
+        indexes:
+          - labelname: ifIndex
+            type: gauge
+      - name: adslAturChanCurrTxRate
+        oid: 1.3.6.1.2.1.10.94.1.1.5.1.2
+        type: gauge
+        help: "Current upstream sync rate in bps"
+        indexes:
+          - labelname: ifIndex
+            type: gauge
+
+      # --- Line error counters (15-min intervals) ---
+      - name: adslAtucPerfCurr15MinLofs
+        oid: 1.3.6.1.2.1.10.94.1.1.6.1.1
+        type: counter
+        help: "Loss of frame seconds in current 15-min interval (downstream)"
+        indexes:
+          - labelname: ifIndex
+            type: gauge
+      - name: adslAtucPerfCurr15MinLoss
+        oid: 1.3.6.1.2.1.10.94.1.1.6.1.2
+        type: counter
+        help: "Loss of signal seconds in current 15-min interval (downstream)"
+        indexes:
+          - labelname: ifIndex
+            type: gauge
+      - name: adslAtucPerfCurr15MinESs
+        oid: 1.3.6.1.2.1.10.94.1.1.6.1.4
+        type: counter
+        help: "Errored seconds in current 15-min interval (downstream)"
+        indexes:
+          - labelname: ifIndex
+            type: gauge
+
+  # -------------------------------------------------------------------------
+  # core_router — IF-MIB uplinks + BGP peer state for core/edge routers
+  # -------------------------------------------------------------------------
+  core_router:
+    walk:
+      - 1.3.6.1.2.1.2        # IF-MIB
+      - 1.3.6.1.2.1.31       # IF-MIB high-speed counters
+      - 1.3.6.1.2.1.15       # BGP4-MIB
+      - 1.3.6.1.2.1.25.3     # HOST-RESOURCES-MIB processor
+    metrics:
+      # --- Interface counters ---
+      - name: ifDescr
+        oid: 1.3.6.1.2.1.2.2.1.2
+        type: DisplayString
+        indexes:
+          - labelname: ifIndex
+            type: gauge
+      - name: ifOperStatus
+        oid: 1.3.6.1.2.1.2.2.1.8
+        type: gauge
+        indexes:
+          - labelname: ifIndex
+            type: gauge
+        enum_values:
+          1: up
+          2: down
+          3: testing
+      - name: ifHCInOctets
+        oid: 1.3.6.1.2.1.31.1.1.1.6
+        type: counter
+        indexes:
+          - labelname: ifIndex
+            type: gauge
+      - name: ifHCOutOctets
+        oid: 1.3.6.1.2.1.31.1.1.1.10
+        type: counter
+        indexes:
+          - labelname: ifIndex
+            type: gauge
+      - name: ifHighSpeed
+        oid: 1.3.6.1.2.1.31.1.1.1.15
+        type: gauge
+        indexes:
+          - labelname: ifIndex
+            type: gauge
+      - name: ifAlias
+        oid: 1.3.6.1.2.1.31.1.1.1.18
+        type: DisplayString
+        indexes:
+          - labelname: ifIndex
+            type: gauge
+      - name: ifInErrors
+        oid: 1.3.6.1.2.1.2.2.1.14
+        type: counter
+        indexes:
+          - labelname: ifIndex
+            type: gauge
+      - name: ifOutErrors
+        oid: 1.3.6.1.2.1.2.2.1.20
+        type: counter
+        indexes:
+          - labelname: ifIndex
+            type: gauge
+
+      # --- BGP4-MIB — one entry per BGP peer (transit/peering) ---
+      - name: bgpPeerState
+        oid: 1.3.6.1.2.1.15.3.1.2
+        type: gauge
+        help: "BGP peer FSM state (1=idle 2=connect 3=active 4=opensent 5=openconfirm 6=established)"
+        indexes:
+          - labelname: bgpPeerRemoteAddr
+            type: InetAddressIPv4
+      - name: bgpPeerInUpdates
+        oid: 1.3.6.1.2.1.15.3.1.10
+        type: counter
+        help: "Number of BGP UPDATE messages received from peer"
+        indexes:
+          - labelname: bgpPeerRemoteAddr
+            type: InetAddressIPv4
+      - name: bgpPeerOutUpdates
+        oid: 1.3.6.1.2.1.15.3.1.11
+        type: counter
+        help: "Number of BGP UPDATE messages sent to peer"
+        indexes:
+          - labelname: bgpPeerRemoteAddr
+            type: InetAddressIPv4
+      - name: bgpPeerFsmEstablishedTransitions
+        oid: 1.3.6.1.2.1.15.3.1.15
+        type: counter
+        help: "Number of times BGP FSM transitioned to established (flap counter)"
+        indexes:
+          - labelname: bgpPeerRemoteAddr
+            type: InetAddressIPv4
+      - name: bgpPeerInUpdateElapsedTime
+        oid: 1.3.6.1.2.1.15.3.1.24
+        type: gauge
+        help: "Seconds since last BGP UPDATE received from peer"
+        indexes:
+          - labelname: bgpPeerRemoteAddr
+            type: InetAddressIPv4
+
+      # --- HOST-RESOURCES-MIB — CPU load ---
+      - name: hrProcessorLoad
+        oid: 1.3.6.1.2.1.25.3.3.1.2
+        type: gauge
+        help: "CPU load percentage over last minute"
+        indexes:
+          - labelname: hrDeviceIndex
+            type: gauge

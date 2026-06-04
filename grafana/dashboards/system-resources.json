@@ -1,0 +1,94 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "panels": [
+    { "collapsed": false, "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 }, "id": 50, "title": "System Resources (this PC)", "type": "row" },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "unit": "percent", "min": 0, "max": 100, "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "yellow", "value": 70 }, { "color": "red", "value": 90 }] } }, "overrides": [] },
+      "gridPos": { "h": 5, "w": 4, "x": 0, "y": 1 }, "id": 19,
+      "options": { "colorMode": "background", "graphMode": "area", "justifyMode": "auto", "orientation": "auto", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "textMode": "value_and_name" },
+      "pluginVersion": "11.0.0",
+      "targets": [{ "editorMode": "code", "expr": "100 - (avg(rate(windows_cpu_time_total{job=\"windows\", mode=\"idle\"}[1m])) * 100)", "legendFormat": "CPU", "range": true, "refId": "A" }],
+      "title": "CPU Usage", "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "unit": "percent", "min": 0, "max": 100, "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "yellow", "value": 75 }, { "color": "red", "value": 90 }] } }, "overrides": [] },
+      "gridPos": { "h": 5, "w": 4, "x": 4, "y": 1 }, "id": 20,
+      "options": { "colorMode": "background", "graphMode": "area", "justifyMode": "auto", "orientation": "auto", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "textMode": "value_and_name" },
+      "pluginVersion": "11.0.0",
+      "targets": [{ "editorMode": "code", "expr": "100 - (windows_os_physical_memory_free_bytes{job=\"windows\"} / windows_cs_physical_memory_bytes{job=\"windows\"} * 100)", "legendFormat": "RAM", "range": true, "refId": "A" }],
+      "title": "RAM Usage", "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "unit": "bytes", "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }] } }, "overrides": [] },
+      "gridPos": { "h": 5, "w": 4, "x": 8, "y": 1 }, "id": 21,
+      "options": { "colorMode": "background", "graphMode": "none", "justifyMode": "auto", "orientation": "auto", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "textMode": "value_and_name" },
+      "pluginVersion": "11.0.0",
+      "targets": [{ "editorMode": "code", "expr": "windows_os_physical_memory_free_bytes{job=\"windows\"}", "legendFormat": "Free RAM", "range": true, "refId": "A" }],
+      "title": "RAM Available", "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "color": { "mode": "palette-classic" }, "custom": { "drawStyle": "line", "lineInterpolation": "smooth", "lineWidth": 2, "showPoints": "never", "fillOpacity": 10 }, "unit": "percent", "min": 0, "max": 100 }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 1 }, "id": 22,
+      "options": { "legend": { "calcs": ["mean", "max"], "displayMode": "table", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "multi", "sort": "none" } },
+      "pluginVersion": "11.0.0",
+      "targets": [{ "editorMode": "code", "expr": "100 - (avg by (core) (rate(windows_cpu_time_total{job=\"windows\", mode=\"idle\"}[1m])) * 100)", "legendFormat": "Core {{core}}", "range": true, "refId": "A" }],
+      "title": "CPU Usage per Core (%)", "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "color": { "mode": "palette-classic" }, "custom": { "drawStyle": "line", "lineInterpolation": "smooth", "lineWidth": 2, "showPoints": "never", "fillOpacity": 10 }, "unit": "percent", "min": 0, "max": 100 }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 9 }, "id": 23,
+      "options": { "legend": { "calcs": ["mean", "max"], "displayMode": "table", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "multi", "sort": "none" } },
+      "pluginVersion": "11.0.0",
+      "targets": [{ "editorMode": "code", "expr": "100 - (windows_os_physical_memory_free_bytes{job=\"windows\"} / windows_cs_physical_memory_bytes{job=\"windows\"} * 100)", "legendFormat": "RAM used %", "range": true, "refId": "A" }],
+      "title": "RAM Usage Over Time (%)", "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "color": { "mode": "palette-classic" }, "custom": { "drawStyle": "line", "lineInterpolation": "smooth", "lineWidth": 2, "showPoints": "never", "fillOpacity": 10 }, "unit": "percent", "min": 0, "max": 100, "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "yellow", "value": 80 }, { "color": "red", "value": 95 }] } }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 9 }, "id": 24,
+      "options": { "legend": { "calcs": ["lastNotNull"], "displayMode": "table", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "multi", "sort": "none" } },
+      "pluginVersion": "11.0.0",
+      "targets": [{ "editorMode": "code", "expr": "100 - (windows_logical_disk_free_bytes{job=\"windows\", volume!~\"HarddiskVolume.*\"} / windows_logical_disk_size_bytes{job=\"windows\", volume!~\"HarddiskVolume.*\"} * 100)", "legendFormat": "{{volume}}", "range": true, "refId": "A" }],
+      "title": "Disk Usage per Volume (%)", "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "color": { "mode": "palette-classic" }, "custom": { "drawStyle": "line", "lineInterpolation": "smooth", "lineWidth": 2, "showPoints": "never", "fillOpacity": 10 }, "unit": "Bps" }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 17 }, "id": 25,
+      "options": { "legend": { "calcs": ["mean", "max"], "displayMode": "table", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "multi", "sort": "none" } },
+      "pluginVersion": "11.0.0",
+      "targets": [
+        { "editorMode": "code", "expr": "rate(windows_net_bytes_received_total{job=\"windows\", nic!~\".*isatap.*|.*Loopback.*|.*Local.*\"}[1m])", "legendFormat": "in — {{nic}}", "range": true, "refId": "A" },
+        { "editorMode": "code", "expr": "rate(windows_net_bytes_sent_total{job=\"windows\", nic!~\".*isatap.*|.*Loopback.*|.*Local.*\"}[1m])", "legendFormat": "out — {{nic}}", "range": true, "refId": "B" }
+      ],
+      "title": "Network I/O (this PC)", "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "color": { "mode": "palette-classic" }, "custom": { "drawStyle": "line", "lineInterpolation": "smooth", "lineWidth": 2, "showPoints": "never", "fillOpacity": 10 }, "unit": "Bps" }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 17 }, "id": 26,
+      "options": { "legend": { "calcs": ["mean", "max"], "displayMode": "table", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "multi", "sort": "none" } },
+      "pluginVersion": "11.0.0",
+      "targets": [
+        { "editorMode": "code", "expr": "rate(windows_logical_disk_read_bytes_total{job=\"windows\", volume!~\"HarddiskVolume.*\"}[1m])", "legendFormat": "read — {{volume}}", "range": true, "refId": "A" },
+        { "editorMode": "code", "expr": "rate(windows_logical_disk_write_bytes_total{job=\"windows\", volume!~\"HarddiskVolume.*\"}[1m])", "legendFormat": "write — {{volume}}", "range": true, "refId": "B" }
+      ],
+      "title": "Disk I/O (read/write Bps)", "type": "timeseries"
+    }
+  ],
+  "refresh": "10s",
+  "schemaVersion": 39,
+  "style": "dark",
+  "tags": ["qos"],
+  "templating": { "list": [] },
+  "time": { "from": "now-30m", "to": "now" },
+  "title": "System Resources",
+  "uid": "qos-system-resources",
+  "version": 1
+}

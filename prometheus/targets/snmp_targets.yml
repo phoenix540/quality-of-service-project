@@ -1,0 +1,7 @@
+- targets:
+  - 192.168.197.2
+  labels:
+    device: pfsense-gateway
+    zone: local
+    segment: infrastructure
+    module: if_mib

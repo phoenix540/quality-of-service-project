@@ -1,0 +1,78 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "panels": [
+    { "collapsed": false, "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 }, "id": 50, "title": "RAN Anomaly Detection (LTE Radio)", "type": "row" },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "max": 1, "min": 0, "mappings": [{ "options": { "0": { "color": "green", "text": "Normal" }, "1": { "color": "red", "text": "ANOMALY" } }, "type": "value" }], "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "red", "value": 1 }] } }, "overrides": [] },
+      "gridPos": { "h": 5, "w": 4, "x": 0, "y": 1 }, "id": 27,
+      "options": { "colorMode": "background", "graphMode": "none", "justifyMode": "center", "orientation": "auto", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "textMode": "auto" },
+      "pluginVersion": "11.0.0",
+      "targets": [{ "editorMode": "code", "expr": "ran_is_anomaly", "legendFormat": "LTE Anomaly", "range": true, "refId": "A" }],
+      "title": "RAN Anomaly State", "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "color": { "mode": "continuous-GrYlRd" }, "max": 0.1, "min": 0 }, "overrides": [] },
+      "gridPos": { "h": 5, "w": 4, "x": 4, "y": 1 }, "id": 28,
+      "options": { "colorMode": "value", "graphMode": "area", "justifyMode": "auto", "orientation": "auto", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "textMode": "value" },
+      "pluginVersion": "11.0.0",
+      "targets": [{ "editorMode": "code", "expr": "ran_anomaly_score", "legendFormat": "MSE Score", "range": true, "refId": "A" }],
+      "title": "RAN Anomaly Score (MSE)", "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "color": { "mode": "continuous-GrYlRd" }, "max": 1, "min": 0 }, "overrides": [] },
+      "gridPos": { "h": 5, "w": 4, "x": 8, "y": 1 }, "id": 29,
+      "options": { "colorMode": "value", "graphMode": "area", "justifyMode": "auto", "orientation": "auto", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "textMode": "value" },
+      "pluginVersion": "11.0.0",
+      "targets": [{ "editorMode": "code", "expr": "qos_ran_contribution{instance=~\"$instance\"}", "legendFormat": "{{instance}}", "range": true, "refId": "A" }],
+      "title": "RAN Contribution to Risk", "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "color": { "mode": "palette-classic" }, "custom": { "drawStyle": "line", "lineInterpolation": "smooth", "lineWidth": 2, "showPoints": "never", "fillOpacity": 10 }, "unit": "short" }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 1 }, "id": 30,
+      "options": { "legend": { "calcs": ["mean", "max"], "displayMode": "table", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "multi", "sort": "desc" } },
+      "pluginVersion": "11.0.0",
+      "targets": [
+        { "editorMode": "code", "expr": "ran_anomaly_score", "legendFormat": "Anomaly Score (MSE)", "range": true, "refId": "A" },
+        { "editorMode": "code", "expr": "ran_anomaly_threshold", "legendFormat": "Threshold", "range": true, "refId": "B" }
+      ],
+      "title": "RAN Anomaly Score vs Threshold", "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "color": { "mode": "palette-classic" }, "custom": { "drawStyle": "bars", "lineWidth": 1, "fillOpacity": 70 }, "unit": "short" }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 9 }, "id": 31,
+      "options": { "legend": { "calcs": ["lastNotNull"], "displayMode": "table", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "multi", "sort": "desc" } },
+      "pluginVersion": "11.0.0",
+      "targets": [{ "editorMode": "code", "expr": "topk(5, ran_feature_error)", "legendFormat": "{{feature}}", "range": true, "refId": "A" }],
+      "title": "Top LTE Features by Reconstruction Error", "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "color": { "mode": "palette-classic" }, "custom": { "drawStyle": "line", "lineInterpolation": "smooth", "lineWidth": 2, "showPoints": "never", "fillOpacity": 10 }, "unit": "short", "max": 1, "min": 0 }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 9 }, "id": 32,
+      "options": { "legend": { "calcs": ["mean", "last"], "displayMode": "table", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "multi", "sort": "none" } },
+      "pluginVersion": "11.0.0",
+      "targets": [
+        { "editorMode": "code", "expr": "qos_forecast_risk_score{instance=~\"$instance\"}", "legendFormat": "forecast_risk {{instance}}", "range": true, "refId": "A" },
+        { "editorMode": "code", "expr": "qos_ran_contribution{instance=~\"$instance\"}", "legendFormat": "ran_contribution {{instance}}", "range": true, "refId": "B" }
+      ],
+      "title": "Forecast Risk vs RAN Contribution", "type": "timeseries"
+    }
+  ],
+  "refresh": "10s",
+  "schemaVersion": 39,
+  "style": "dark",
+  "tags": ["qos"],
+  "templating": { "list": [
+    { "current": { "selected": true, "text": "All", "value": "$__all" }, "datasource": { "type": "prometheus", "uid": "prometheus" }, "definition": "label_values(qos_health{instance!=\"qos-service:8000\"}, instance)", "hide": 0, "includeAll": true, "multi": true, "name": "instance", "label": "Instance", "options": [], "query": { "query": "label_values(qos_health{instance!=\"qos-service:8000\"}, instance)", "refId": "StandardVariableQuery" }, "refresh": 2, "sort": 1, "type": "query" }
+  ]},
+  "time": { "from": "now-30m", "to": "now" },
+  "title": "RAN Anomaly Detection",
+  "uid": "qos-ran-anomaly",
+  "version": 1
+}

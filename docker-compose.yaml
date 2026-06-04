@@ -1,0 +1,181 @@
+networks:
+  monitoring:
+    driver: bridge
+
+services:
+  prometheus:
+    image: prom/prometheus
+    container_name: prometheus
+    networks:
+      - monitoring
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+      - ./prometheus/rules:/etc/prometheus/rules
+      - ./prometheus/targets:/etc/prometheus/targets
+    ports:
+      - "9090:9090"
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--web.enable-admin-api"
+      - "--web.enable-lifecycle"
+      - "--storage.tsdb.retention.time=6h"
+
+  alertmanager:
+    image: prom/alertmanager
+    container_name: alertmanager
+    networks:
+      - monitoring
+    ports:
+      - "9093:9093"
+    volumes:
+      - ./alertmanager.yml:/etc/alertmanager/alertmanager.yml
+    command:
+      - "--config.file=/etc/alertmanager/alertmanager.yml"
+
+  snmp-exporter:
+    image: prom/snmp-exporter
+    container_name: snmp-exporter
+    networks:
+      - monitoring
+    ports:
+      - "9116:9116"
+    volumes:
+      - ./snmp/snmp.yml:/etc/snmp_exporter/snmp.yml
+    command:
+      - "--config.file=/etc/snmp_exporter/snmp.yml"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  blackbox-exporter:
+    image: prom/blackbox-exporter
+    container_name: blackbox-exporter
+    networks:
+      - monitoring
+    ports:
+      - "9115:9115"
+    volumes:
+      - ./blackbox/blackbox.yml:/etc/blackbox_exporter/config.yml
+    command:
+      - "--config.file=/etc/blackbox_exporter/config.yml"
+
+  linux-device:
+    build: ./device
+    container_name: linux-device
+    networks:
+      - monitoring
+    ports:
+      - "161:161/udp"
+    cap_add:
+      - NET_ADMIN
+  
+  qos-service:
+    build: ./qos-service
+    container_name: qos-service
+    networks:
+      - monitoring
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./qos-service/policy.json:/app/policy.json
+      - ./qos-service/traffic_classes.json:/app/traffic_classes.json
+    environment:
+      - QOS_POLICY_FILE=/app/policy.json
+      - QOS_TRAFFIC_CLASS_FILE=/app/traffic_classes.json
+    depends_on:
+      - prometheus
+
+  report-service:
+    build: ./report-service
+    container_name: report-service
+    networks:
+      - monitoring
+    ports:
+      - "8001:8001"
+    environment:
+      - QOS_SERVICE_URL=http://qos-service:8000
+      - GROQ_API_KEY=${GROQ_API_KEY}
+      - GROQ_DAILY_MODEL=llama-3.3-70b-versatile
+      - GROQ_INCIDENT_MODEL=llama-3.1-8b-instant
+    depends_on:
+      - qos-service
+
+  traffic-classifier:
+    build: ./traffic-classifier
+    container_name: traffic-classifier
+    networks:
+      - monitoring
+    ports:
+      - "8002:8002"
+    volumes:
+      # Shares the same config files qos-service reads — updates take effect within 60s
+      - ./qos-service/traffic_classes.json:/config/traffic_classes.json
+      - ./qos-service/policy.json:/config/policy.json
+      # Optional: run mdns_host_scan.py on the host to populate this file
+      - ./traffic-classifier/mdns_cache.json:/config/mdns_cache.json
+      # Optional: run bandwidth_monitor.py on the host to populate this file
+      - ./traffic-classifier/bandwidth_cache.json:/config/bandwidth_cache.json
+    environment:
+      - QOS_SERVICE_URL=http://qos-service:8000
+      - PROMETHEUS_URL=http://prometheus:9090
+      - TRAFFIC_CLASS_FILE=/config/traffic_classes.json
+      - POLICY_FILE=/config/policy.json
+      - MDNS_CACHE_FILE=/config/mdns_cache.json
+      - BANDWIDTH_CACHE_FILE=/config/bandwidth_cache.json
+      - BANDWIDTH_MAX_AGE_S=60
+      - CLASSIFY_INTERVAL_SECONDS=60
+      - MDNS_LISTEN_SECONDS=8
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - qos-service
+      - prometheus
+
+  ran-service:
+    build: ./ran-service
+    container_name: ran-service
+    networks:
+      - monitoring
+    ports:
+      - "8003:8003"
+    volumes:
+      - ./anomaly_detection_RAN:/ran_project:ro
+    environment:
+      - RAN_PROJECT_PATH=/ran_project
+      - RAN_INFERENCE_INTERVAL=30
+    depends_on:
+      - prometheus
+
+  streamlit:
+    build: ./streamlit-app
+    container_name: streamlit
+    networks:
+      - monitoring
+    ports:
+      - "8501:8501"
+    depends_on:
+      - prometheus
+      - qos-service
+      - report-service
+      - traffic-classifier
+      - ran-service
+
+  discovery-service:
+    build: ./discovery-service
+    container_name: discovery-service
+    networks:
+      - monitoring
+    volumes:
+      # Writes directly into the same targets folder Prometheus watches
+      - ./prometheus/targets:/targets
+    environment:
+      - TARGETS_FILE=/targets/blackbox_targets.yml
+      - PROMETHEUS_URL=http://prometheus:9090
+      - SCAN_INTERVAL_SECONDS=60
+      - HOST_SUBNET=${HOST_SUBNET}
+    extra_hosts:
+      # Allows the container to resolve the Windows host IP as host.docker.internal
+      - "host.docker.internal:host-gateway"
+    cap_add:
+      - NET_RAW     # required for ICMP ping inside the container
+    depends_on:
+      - prometheus

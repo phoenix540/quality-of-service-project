@@ -1,0 +1,184 @@
+groups:
+  - name: qos_recording_rules
+    interval: 15s
+    rules:
+
+      # Bandwidth utilization % per interface (0-100)
+      # clamp_min(ifHighSpeed, 1000) avoids division by zero on VMware virtual
+      # interfaces that report ifHighSpeed=0 — defaults to 1000 Mbps
+      - record: qos:bandwidth_utilization
+        expr: |
+          clamp_max(
+            100 * (
+              rate(ifHCInOctets{job="snmp"}[1m]) * 8
+              / (clamp_min(ifHighSpeed{job="snmp"}, 1000) * 1000000)
+            ),
+          100)
+
+      # Packet loss — ICMP only (TCP probe failures are not reliable packet loss indicators)
+      - record: qos:packet_loss_rate_in
+        expr: 1 - avg_over_time(probe_success{job="blackbox_icmp"}[1m])
+
+      - record: qos:packet_loss_rate_out
+        expr: qos:packet_loss_rate_in
+
+      # Error rate proxy
+      - record: qos:error_rate_in
+        expr: qos:packet_loss_rate_in
+
+      - record: qos:error_rate_out
+        expr: qos:error_rate_in
+
+      # Latency in milliseconds — both TCP and ICMP probe jobs
+      - record: qos:latency_ms
+        expr: probe_duration_seconds{job=~"blackbox|blackbox_icmp"} * 1000
+
+      # RTT in milliseconds — both TCP and ICMP probe jobs
+      - record: qos:rtt_ms
+        expr: probe_duration_seconds{job=~"blackbox|blackbox_icmp"} * 1000
+
+      # Interface up/down (1=up, 0=down)
+      - record: qos:interface_up
+        expr: clamp_max(2 - ifOperStatus{job="snmp"}, 1)
+
+      # Composite QoS score (0-100, higher = better)
+      - record: qos:composite_score
+        expr: |
+          clamp_min(
+            100
+            - (qos:rtt_ms * 0.5)
+            - (qos:packet_loss_rate_in * 100)
+            - (qos:error_rate_in * 50)
+            - (qos:bandwidth_utilization * 0.3),
+          0)
+
+      # Jitter — ICMP only (TCP probes have high variance from connection setup, not network jitter)
+      - record: qos:jitter_ms
+        expr: |
+          stddev_over_time(
+            probe_duration_seconds{job="blackbox_icmp"}[2m]
+          ) * 1000
+
+      # Throughput in bits/s
+      - record: qos:throughput_in_bps
+        expr: rate(ifHCInOctets{job="snmp"}[1m]) * 8
+
+      - record: qos:throughput_out_bps
+        expr: rate(ifHCOutOctets{job="snmp"}[1m]) * 8
+
+      # Bandwidth utilization both directions
+      - record: qos:bandwidth_utilization_in
+        expr: |
+          clamp_max(
+            100 * rate(ifHCInOctets{job="snmp"}[1m]) * 8
+            / (clamp_min(ifHighSpeed{job="snmp"}, 1000) * 1000000),
+          100)
+
+      - record: qos:bandwidth_utilization_out
+        expr: |
+          clamp_max(
+            100 * rate(ifHCOutOctets{job="snmp"}[1m]) * 8
+            / (clamp_min(ifHighSpeed{job="snmp"}, 1000) * 1000000),
+          100)
+
+  - name: qos_alerting_rules
+    rules:
+
+      - alert: HighLatency
+        expr: qos:rtt_ms > 100
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High latency detected"
+          description: "Latency is {{ $value }}ms on {{ $labels.instance }}"
+
+      - alert: PacketLoss
+        expr: qos:packet_loss_rate_in > 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Packet loss detected"
+          description: "Packet loss {{ $value }} on {{ $labels.instance }}"
+
+      - alert: HighErrorRate
+        expr: qos:error_rate_in > 0.01
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High interface error rate"
+          description: "Error rate {{ $value }} on {{ $labels.instance }}"
+
+      - alert: HighBandwidthUtilization
+        expr: qos:bandwidth_utilization > 80
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Bandwidth utilization above 80%"
+          description: "Utilization {{ $value }}% on {{ $labels.instance }}"
+
+      - alert: InterfaceDown
+        expr: ifOperStatus{job="snmp"} == 2
+        for: 10s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Interface is down"
+          description: "Interface ifIndex {{ $labels.ifIndex }} on {{ $labels.instance }} is down"
+
+      - alert: HighJitter
+        expr: qos:jitter_ms > 20
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High RTT jitter detected"
+          description: "Jitter is {{ $value }}ms on {{ $labels.instance }}"
+
+      - alert: CongestionDetected
+        expr: qos_congestion_detected == 1
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Congestion detected by QoS model"
+          description: "Congestion is active on {{ $labels.instance }}"
+
+      - alert: ForecastRiskHigh
+        expr: qos_forecast_risk_score > 0.6
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Forecast risk is high"
+          description: "Forecast risk {{ $value }} on {{ $labels.instance }}"
+
+      - alert: PredictedBreachSoon
+        expr: qos_predicted_breach_minutes >= 0 and qos_predicted_breach_minutes < 10
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "QoS breach predicted soon"
+          description: "{{ $labels.metric }} may breach in {{ $value }} minutes for {{ $labels.instance }}"
+
+      - alert: PriorityRiskHigh
+        expr: qos_priority_risk_score > 0.55
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "High risk on priority instance"
+          description: "Priority risk {{ $value }} on {{ $labels.instance }}"
+
+      - alert: QoSServiceInternalAlert
+        expr: qos_alert_active == 1
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "QoS service internal alert fired"
+          description: "Alert {{ $labels.alert_type }} active on {{ $labels.instance }}"

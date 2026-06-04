@@ -1,0 +1,56 @@
+{
+  "default_class": "best_effort",
+  "classes": {
+    "critical_app": {
+      "priority": 1,
+      "description": "Critical applications (gateway, infrastructure)"
+    },
+    "voip": {
+      "priority": 2,
+      "description": "Voice and real-time communication"
+    },
+    "video": {
+      "priority": 3,
+      "description": "Video streaming"
+    },
+    "best_effort": {
+      "priority": 4,
+      "description": "General internet traffic"
+    },
+    "bulk": {
+      "priority": 5,
+      "description": "Background/bulk transfers (downloads, updates)"
+    }
+  },
+  "instance_class_map": {
+    "192.168.0.1": "critical_app",
+    "192.168.197.2": "critical_app",
+    "192.168.0.58": "best_effort",
+    "8.8.8.8:443": "best_effort",
+    "1.1.1.1:443": "best_effort",
+    "192.168.0.7": "best_effort",
+    "192.168.0.163": "best_effort",
+    "192.168.0.187": "best_effort",
+    "192.168.0.142": "best_effort",
+    "192.168.0.10": "best_effort",
+    "192.168.0.102": "best_effort",
+    "192.168.0.164": "best_effort",
+    "192.168.0.242": "best_effort",
+    "192.168.0.26": "best_effort",
+    "192.168.0.254": "best_effort",
+    "192.168.0.5": "best_effort",
+    "192.168.0.157": "best_effort",
+    "192.168.0.70": "best_effort",
+    "192.168.0.7:80": "best_effort",
+    "192.168.0.165": "best_effort",
+    "192.168.100.1": "critical_app",
+    "192.168.100.13": "best_effort",
+    "192.168.100.8": "best_effort",
+    "192.168.100.7": "best_effort",
+    "192.168.100.92": "best_effort",
+    "172.17.0.1": "critical_app",
+    "192.168.100.9": "best_effort",
+    "192.168.100.26": "best_effort",
+    "192.168.100.26:8080": "best_effort"
+  }
+}

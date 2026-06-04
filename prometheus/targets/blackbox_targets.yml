@@ -1,0 +1,16 @@
+- labels:
+    customer_id: probe-google-dns
+    probe_module: tcp
+    segment: infrastructure
+    traffic_class: best_effort
+    zone: internet
+  targets:
+  - 8.8.8.8:443
+- labels:
+    customer_id: probe-cloudflare-dns
+    probe_module: tcp
+    segment: infrastructure
+    traffic_class: best_effort
+    zone: internet
+  targets:
+  - 1.1.1.1:443

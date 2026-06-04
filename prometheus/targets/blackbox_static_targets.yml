@@ -1,0 +1,13 @@
+# Static targets — manually pinned devices that won't be overwritten by discovery.
+# To add a device, uncomment and fill in below:
+#
+# - targets:
+#   - 192.168.1.X
+#   labels:
+#     customer_id: my-phone
+#     zone: local
+#     segment: residential
+#     traffic_class: voip
+#     probe_module: icmp
+
+[]
